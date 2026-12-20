@@ -492,7 +492,8 @@ function geolocate(maxAge = 600000) { // maxAge: how old a known position may be
 async function guessPlace() {
   try { const c = await geolocate(); return await reverse(c.latitude, c.longitude); } catch {}
   try {
-    const city = (Intl.DateTimeFormat().resolvedOptions().timeZone || "").split("/").pop().replace(/_/g, " ");
+    // a zone like "UTC" or "Etc/GMT+1" names no city: skip it rather than land on a place called "UTC"
+    const tz = Intl.DateTimeFormat().resolvedOptions().timeZone || "", city = tz.includes("/") && !tz.startsWith("Etc/") ? tz.split("/").pop().replace(/_/g, " ") : "";
     if (city) { const r = await geocode(city); if (r[0]) return r[0]; }
   } catch {}
   return { name: "Brussels", sub: "Brussels Capital, Belgium", lat: 50.8505, lon: 4.3488 };
@@ -502,7 +503,7 @@ async function guessPlace() {
 /* A line made of parts ("Flanders, Belgium · Tue 13 Oct") breaks only between its parts: each part moves to the next
    line whole, the "·" or comma staying with the part before it. A part wider than the whole line still wraps inside. */
 const wholeParts = list => list.map(x => `<span class="part">${esc(x)}</span>`).join(" ");
-const head = (t, s) => `<header class="ch"><h3>${esc(t)}</h3><p>${esc(s)}</p></header>`;
+const head = (t, s) => `<header class="ch"><h2>${esc(t)}</h2><p>${esc(s)}</p></header>`;
 /* A card's title and subtitle are always one line (rule 8): when one doesn't fit (a narrow phone), it shrinks a little
    until it does, down to 13 px. Run after the cards are drawn and when the window changes size. */
 /* Wider than a phone, each card's readings and pictures grow with the card: --k is its width over 180 px (a phone's half-width card, what the content was made for), from 1 to
@@ -512,7 +513,7 @@ if ("ResizeObserver" in window) {
   document.querySelectorAll("#board > .card").forEach(c => ro.observe(c));
 }
 function fitHeads() {
-  for (const p of document.querySelectorAll(".card .ch h3, .card .ch p")) {
+  for (const p of document.querySelectorAll(".card .ch h2, .card .ch p")) {
     p.style.fontSize = "";
     if (p.scrollWidth > p.clientWidth + 1) p.style.fontSize = `${Math.max(13, parseFloat(getComputedStyle(p).fontSize) * p.clientWidth / p.scrollWidth - .3).toFixed(1)}px`;
   }
@@ -1118,7 +1119,7 @@ function renderHero() {
   const sky = `<div id="heroSky" style="display:contents">${heroSky(w)}</div>${L.join("")}`;
   const cold = tC < 0;
   el.innerHTML = `${sky}${cold ? `<canvas class="frost" id="heroFrost"></canvas>${frostGlints(41, 14)}` : ""}
-    <header class="ch"><h3 id="heroWhen">Now</h3><p id="heroSub">${esc(label)}</p></header>
+    <header class="ch"><h2 id="heroWhen">Now</h2><p id="heroSub">${esc(label)}</p></header>
     <span class="hero-upd mono" id="heroUpd"${Date.now() - fetchedAt < 30 * 6e4 ? " hidden" : ""}>Updated ${updLabel(fetchedAt)}</span>${moon}
     <button class="hero-now" id="heroNow" hidden>Back to now</button>
     <div class="hero-temp" id="heroTemp" data-v="${R(c.temperature_2m)}" role="img" aria-label="${R(c.temperature_2m)} degrees">${dm(String(R(c.temperature_2m)), { deg: true })}</div>
@@ -1309,6 +1310,8 @@ function nowcast() {
   // skip quarter-hours that already passed (a kept forecast can be hours old); with too few left the hourly takes over
   // a quarter hour's amount is for the quarter BEFORE its time ("20:15" = 20:00–20:15): each is kept at its start
   if (M && M.precipitation && M.precipitation.some(v => v != null)) M.time.forEach((s, i) => { const t = new Date(T(s).valueOf() - 9e5); if (t >= Date.now() - 9e5) { times.push(t); vals.push(M.precipitation[i] ?? 0); snow.push(M.snowfall ? M.snowfall[i] ?? 0 : 0); } });
+  // the quarter hours must start now (a copy whose first quarter is still ahead would describe a later stretch as "now")
+  if (times.length && times[0] > Date.now() + 9e5) times = [];
   if (times.length < 8) { times = []; vals = []; snow = []; for (let i = 0; i < 6; i++) { const t = X.H.time[X.hi + i]; if (!t) break; for (let q = 0; q < 4; q++) { times.push(new Date(T(t).valueOf() + q * 9e5)); vals.push((X.H.precipitation[X.hi + i] ?? 0) / 4); snow.push(hs(X.hi + i)); } } }
   // always six hours (24 quarter-hours): when the quarter-hour forecast runs out early (an older kept copy), the hourly
   // forecast fills the rest, so the grid keeps the same number of columns and the same dot size
@@ -1568,7 +1571,7 @@ function renderHourly() {
     + evs.map(e => `<span class="hev" style="left:${e.x.toFixed(1)}px" aria-label="${e.up ? "Sunrise" : "Sunset"} ${fmtT(new Date(e.t))}">${glyph(e.up)}${fmtT(new Date(e.t))}</span>`).join("");
   const view = store.get("hview", "h");
   el.dataset.view = view;
-  el.innerHTML = `<div class="ch-row"><header class="ch"><h3 id="hTitle">${view === "d" ? "Next 14 days" : "Next 48 hours"}</h3>
+  el.innerHTML = `<div class="ch-row"><header class="ch"><h2 id="hTitle">${view === "d" ? "Next 14 days" : "Next 48 hours"}</h2>
       <p class="hv-h">${R(mn)}° to ${R(mx)}°</p>
       <p class="hv-d" id="hDaysSub">${dayHint()}</p></header>
       <div class="hseg" role="tablist" aria-label="Forecast range"><button role="tab" data-v="h" aria-selected="${view === "h"}">48 h</button><button role="tab" data-v="d" aria-selected="${view === "d"}">14 days</button></div></div>
@@ -2019,7 +2022,7 @@ function renderMoon() {
   const el = card("c-moon");
   // stars kept clear of the moon itself, so none show through its dark side
   el.innerHTML = `${starField(4111, 20, (x, y) => x < 44 && y > 14 && y < 82)}
-    <header class="ch"><h3 id="moonWhen">Moon</h3><p id="moonPhase"></p></header>
+    <header class="ch"><h2 id="moonWhen">Moon</h2><p id="moonPhase"></p></header>
     <button class="hero-now" id="moonNow" hidden>Today</button>
     <div class="moon"><canvas id="moonCv" role="img"></canvas>
       <div class="moon-stats">
@@ -2128,7 +2131,7 @@ function renderSun() {
   X.sunCard = { mid0, t: null };
   // two views, as in the hours card: today's sun, or the daylight through the whole year
   el.dataset.view = view;
-  el.innerHTML = `<div class="ch-row"><header class="ch"><h3 id="sunWhen">Sun</h3><p id="sunSub"></p></header>
+  el.innerHTML = `<div class="ch-row"><header class="ch"><h2 id="sunWhen">Sun</h2><p id="sunSub"></p></header>
       <div class="hseg sseg" role="tablist" aria-label="Sun view"><button role="tab" data-v="day" aria-selected="${view === "day"}">Day</button><button role="tab" data-v="year" aria-selected="${view === "year"}">Year</button></div></div>
     <button class="hero-now" id="sunNow" hidden>Back to now</button>
     <div class="sun-day">
@@ -2242,7 +2245,7 @@ function yearData() {
 }
 function renderYear() {
   const el = card("c-year"), Y = (X.year = yearData());
-  el.innerHTML = `<header class="ch"><h3>Daylight</h3><p id="yrDate"></p></header>
+  el.innerHTML = `<header class="ch"><h2>Daylight</h2><p id="yrDate"></p></header>
     <button class="hero-now" id="yrNow" hidden>Today</button>
     <div class="yr-read num" id="yrLen"></div>
     <p class="yr-sub" id="yrSub"></p>
@@ -2821,6 +2824,7 @@ document.fonts?.ready.then(() => { fitName(); fitHeads(); }); // measured again 
 if ("ResizeObserver" in window) new ResizeObserver(() => fitName()).observe($(".top-r")); // and whenever the clock beside it changes width (a 12-hour "12:19 pm" is wider)
 function renderPlace() {
   $("#placeName").textContent = place ? place.name : "Kwick";
+  $("#placeBtn").setAttribute("aria-label", `${place ? place.name : "Kwick"}, change location`);
   { const len = (place ? place.name : "").length, h = $("#placeName").parentElement; h.classList.toggle("long", len > 11 && len <= 17); h.classList.toggle("longer", len > 17); }
   fitName();
   $("#tbName").textContent = place ? place.name : "";
@@ -3045,7 +3049,7 @@ function renderWarnings() {
     b.hidden = false; x.hidden = false; b.classList.add("stale"); b.style.setProperty("--wc", "#9aa0aa");
     $("#warnT").textContent = "Warnings unavailable";
     $("#warnS").textContent = warnStale ? `Last updated ${whenAt(new Date(warnStale))}` : "The warnings feed isn't responding";
-    b.setAttribute("aria-label", `Official weather warnings are unavailable right now. ${$("#warnS").textContent}.`);
+    b.setAttribute("aria-label", `Warnings unavailable. ${$("#warnS").textContent}.`);
     return;
   }
   b.hidden = !warnings.length; if (!warnings.length) return;
@@ -3057,7 +3061,7 @@ function renderWarnings() {
   b.style.setProperty("--wc", col);
   $("#warnT").textContent = `${name} warning · ${w.type}`;
   $("#warnS").textContent = [now ? `Until ${whenAt(new Date(w.expires))}` : `From ${whenAt(new Date(w.onset))}`, warnings.length > 1 ? `+${warnings.length - 1} more` : (w.areas[0] || "")].filter(Boolean).join(" · ");
-  b.setAttribute("aria-label", `${name} weather warning for ${w.type}. ${$("#warnS").textContent}. Show details.`);
+  b.setAttribute("aria-label", `${$("#warnT").textContent}. ${$("#warnS").textContent}. Show details.`);
 }
 $("#warnX").onclick = () => { store.set("warnHide", warnHideKey()); renderWarnings(); };
 $("#warn").onclick = () => {
@@ -3066,7 +3070,7 @@ $("#warn").onclick = () => {
   $("#warnBody").innerHTML = warnings.map(w => {
     const [name, col] = WLEVEL[w.level] || WLEVEL[2];
     return `<div class="wx" style="--wc:${col}"><h3><i></i>${esc(name)} warning · ${esc(w.type)}</h3>
-      <p class="when">${esc(whenAt(new Date(w.onset)))} – ${esc(whenAt(new Date(w.expires)))}${w.areas.length ? " · " + esc(w.areas.slice(0, 3).join(", ")) : ""}</p>
+      <p class="when">${esc(whenAt(new Date(w.onset)).replace(/^t/, "T"))} – ${esc(whenAt(new Date(w.expires)))}${w.areas.length ? " · " + esc(w.areas.slice(0, 3).join(", ")) : ""}</p>
       ${w.description ? `<p>${esc(w.description)}</p>` : w.headline ? `<p>${esc(w.headline)}</p>` : ""}
       ${w.instruction && !/^be (vigilant|aware)\.?$/i.test(w.instruction.trim()) ? `<p>${esc(w.instruction)}</p>` : ""}
       <p>${esc(w.sender || "MeteoAlarm")}${link(w.web)}</p></div>`;

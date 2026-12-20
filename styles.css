@@ -314,7 +314,7 @@ html.lq .dock,html.lq .topbar{-webkit-backdrop-filter:url(#lq-lens);backdrop-fil
 .tile{background:rgba(255,255,255,.1);border-radius:16px}
 
 .ch{display:grid;grid-template-columns:minmax(0,1fr);gap:0;margin:0 0 12px;min-width:0}
-.ch h3,.ch h2{margin:0;font-weight:700;font-size:17px;letter-spacing:-.02em;line-height:1.15;white-space:nowrap}
+.ch h2{margin:0;font-weight:700;font-size:17px;letter-spacing:-.02em;line-height:1.15;white-space:nowrap}
 .ch p{margin:0;font-weight:500;font-size:17px;letter-spacing:-.02em;line-height:1.15;color:var(--ink-2);white-space:nowrap} /* one line, always (fitHeads shrinks it if needed) */
 .ch-row{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
 .mono{font-family:var(--f-label);font-size:12px;font-weight:500;letter-spacing:-.005em;color:var(--ink-2)}
@@ -354,7 +354,7 @@ html.lq .dock,html.lq .topbar{-webkit-backdrop-filter:url(#lq-lens);backdrop-fil
 
 /* ---------- hero ---------- */
 .hero{min-height:540px} /* the same inset as every card (RULES.md 10) */
-.hero .ch h3,.hero .ch p{font-size:20px}
+.hero .ch h2,.hero .ch p{font-size:20px}
 .hero-upd{position:absolute;top:24px;right:var(--pad-x)}
 /* the moon after dark, apart from the arc: small, with its phase, in the corner of the sky */
 .hero-moon{position:absolute;top:18px;right:var(--pad-x);display:flex;flex-direction:row-reverse;align-items:center;gap:8px;color:#f3f1ff;filter:drop-shadow(0 0 6px rgba(225,225,255,.45))}
@@ -836,7 +836,7 @@ html.warned .topbar::before{content:"";width:8px;height:8px;border-radius:50%;ba
 .zoomer{position:absolute;z-index:500;right:16px;top:16px;display:grid;gap:8px}
 .map-hint{position:absolute;left:50%;top:50%;z-index:600;margin:0;padding:8px 14px;border-radius:999px;font-size:13px;font-weight:600;color:#fff;background:rgba(16,14,30,.72);transform:translate(-50%,-50%);opacity:0;transition:opacity .3s;pointer-events:none;white-space:nowrap} /* "use two fingers", shown briefly on a touch screen */
 .map-hint.on{opacity:1}
-.ch.lens.dark h3{color:#fff}.ch.lens.dark p{color:rgba(255,255,255,.65)}
+.ch.lens.dark{background:rgba(16,14,30,.62)}.ch.lens.dark h2{color:#fff}.ch.lens.dark p{color:rgba(255,255,255,.65)}
 
 /* ---------- source ---------- */
 .a-src{display:flex;align-items:center;gap:12px;padding:2px 2px 0;color:var(--ink-2)}

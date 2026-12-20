@@ -39,6 +39,8 @@ const nowKey = new Date(Date.now() + off).toISOString().slice(0, 13) + ":00";
 function forecast(variant) {
   const j = JSON.parse(shiftDays(forecastText, dayShift)), c = j.current;
   c.time = nowKey; // "now" in the data is now
+  // the quarter-hour forecast starts at "now" too, as it does from the live API (forecast_minutely_15 from now)
+  if (j.minutely_15) { const t0 = Date.parse(nowKey + "Z"); j.minutely_15.time = j.minutely_15.time.map((_, i) => new Date(t0 + (i + 1) * 9e5).toISOString().slice(0, 16)); }
   if (variant === "cold") Object.assign(c, { temperature_2m: -6, apparent_temperature: -11 });
   if (variant === "humid") Object.assign(c, { relative_humidity_2m: 93, dew_point_2m: 17 });
   if (variant === "storm") {
@@ -121,7 +123,7 @@ async function run(engine, name, viewport, variant = "normal") {
   const same = await page.evaluate(() => {
     const q = sel => document.querySelector(sel), num = t => (String(t || "").match(/-?\d+/) || [""])[0];
     const insets = [...document.querySelectorAll("#board > .card:not(.a-radar)")].map(c => {
-      const h = c.querySelector(".ch h3"); return h && h.offsetParent ? Math.round(h.getBoundingClientRect().left - c.getBoundingClientRect().left) : null;
+      const h = c.querySelector(".ch h2"); return h && h.offsetParent ? Math.round(h.getBoundingClientRect().left - c.getBoundingClientRect().left) : null;
     }).filter(v => v != null);
     return { hero: num(q("#heroTemp").dataset.v), hourNow: num(q("#c-hourly svg text") && q("#c-hourly svg text").textContent),
       feelsHero: num(q("#heroFeels").textContent), feelsCard: num(q("#c-feels .num").textContent),

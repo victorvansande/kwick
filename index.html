@@ -30,6 +30,7 @@
 <link rel="icon" type="image/png" sizes="64x64" href="assets/favicon.png">
 <link rel="icon" type="image/png" sizes="192x192" href="assets/icon-192.png">
 <title>Kwick Weather</title>
+<meta name="description" content="Weather with cards that react to the sky.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Urbanist:wght@200;300;400&display=swap">
@@ -84,13 +85,13 @@
 
 <div class="app">
   <header class="top">
-    <button class="place" id="placeBtn" aria-label="Change location">
+    <button class="place" id="placeBtn" aria-label="Kwick, change location">
       <h1><span id="placeName">Kwick</span><svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></h1>
       <span class="sub" id="placeSub">Finding your location</span>
     </button>
     <div class="top-r">
       <span class="clock lens" id="clock" role="img" aria-label="Local time"></span>
-      <button class="chip lens" id="modelChip" aria-label="Forecast model">Model <b>Best match</b></button>
+      <button class="chip lens" id="modelChip">Model <b>Best match</b></button>
       <button class="round lens" id="refreshBtn" aria-label="Refresh"><svg viewBox="0 0 24 24"><path d="M20.5 12a8.5 8.5 0 1 1-2.5-6.01L20.5 8.5"/><path d="M20.5 3.5v5h-5"/></svg></button>
     </div>
   </header>
@@ -103,7 +104,7 @@
     <section class="card glass a-hourly" id="c-hourly"><div class="sk" style="margin:0 20px"></div></section>
     <section class="card glass a-radar" id="c-radar">
       <div id="radarMap"></div>
-      <header class="ch lens dark"><h3>Rain radar</h3><p id="radarSub"></p></header>
+      <header class="ch lens dark"><h2>Rain radar</h2><p id="radarSub"></p></header>
       <div class="zoomer">
         <button class="round lens dark" id="zIn" aria-label="Zoom in"><svg viewBox="0 0 24 24"><path d="M12 6v12M6 12h12"/></svg></button>
         <button class="round lens dark" id="zOut" aria-label="Zoom out"><svg viewBox="0 0 24 24"><path d="M6 12h12"/></svg></button>

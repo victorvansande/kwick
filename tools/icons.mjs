@@ -13,7 +13,7 @@ import { fileURLToPath } from "node:url";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const A = f => path.join(root, "assets", f);
-const TILE = "#12152e", RASP = "#e80049", SPLASH_BG = "#0b1120";
+const TILE = "#12152e", RASP = "#e80049", SPLASH_BG = "#0e0f12";
 
 /* the drawing, in a 100 × 100 box; `mono` draws everything opaque white (for the monochrome icon) */
 function mark(mono = false) {
